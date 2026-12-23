@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice Reception</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Voice Reception</h1><p>UK service business demo</p></header>
+    <section class="card">
+      <label for="agent">Receptionist</label>
+      <select id="agent"></select>
+      <p id="description"></p>
+      <div id="practice-choice">
+        <label><input type="checkbox" id="free" checked> Free garage rehearsal</label>
+        <p id="notice">Scripted replies. Browser speech recognition may send audio to your browser provider. Use fictional details.</p>
+      </div>
+      <div id="key-entry" class="field" hidden>
+        <label for="api-key">OpenAI API key for this call</label>
+        <input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…">
+        <label class="confirmation"><input id="remember" type="checkbox" checked> Remember on this PC using Windows encryption</label>
+      </div>
+      <p id="saved-info" hidden>Using your saved key. <button id="forget">Forget key</button></p>
+      <div class="actions">
+        <button id="start" disabled>Start voice call</button>
+        <button id="end" disabled>End call</button>
+      </div>
+      <p id="status" role="status">Loading…</p>
+      <form id="practice" hidden>
+        <label for="reply">Your reply</label>
+        <input id="reply" autocomplete="off" maxlength="150">
+        <p class="actions">
+          <button type="button" id="speak">Speak</button>
+          <button>Send reply</button>
+        </p>
+        <small id="hint" role="status"></small>
+      </form>
+      <audio id="remote" autoplay></audio>
+    </section>
+    <section class="card">
+      <h2>Test request capture</h2>
+      <form id="request">
+        <div id="fields"></div>
+        <label class="confirmation"><input type="checkbox" name="confirmed" required> Caller confirmed that we can save this request</label>
+        <button id="save" disabled>Save request</button>
+      </form>
+      <p id="result" role="status"></p>
+    </section>
+    <section class="card inbox">
+      <div class="actions"><h2>Staff inbox</h2><button id="refresh">Refresh</button></div>
+      <p id="inbox-status" role="status"></p>
+      <ul id="records"></ul>
+    </section>
+  </main>
+</body>
+</html>

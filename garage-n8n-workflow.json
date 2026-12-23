@@ -1,0 +1,51 @@
+{
+  "name": "Garage callback intake",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all"
+  },
+  "nodes": [
+    {
+      "id": "81d6361c-a866-476e-a123-5c05ee961141",
+      "name": "Garage callback",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 0],
+      "webhookId": "a28fb3d5-2306-4a81-bf41-c857ddca5cda",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "garage-callback",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "65852b04-8097-4a01-b7d3-06ce974933ba",
+      "name": "Validate callback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [250, 0],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? {};\nconst limits = { name: 100, phone: 32, service: 150, details: 600, preference: 150 };\nconst request = {};\nfor (const [field, limit] of Object.entries(limits)) {\n  const value = body[field] ?? '';\n  if (typeof value !== 'string' || value.trim().length > limit) {\n    return [{ json: { ok: false, status: 400, message: 'Invalid ' + field } }];\n  }\n  request[field] = value.trim();\n}\nconst phone = request.phone.replace(/[ ()-]/g, '');\nif (body.confirmed !== true || !request.name || !request.service || !/^\\+?\\d{7,15}$/.test(phone)) {\n  return [{ json: { ok: false, status: 400, message: 'Confirmation, name, service and valid phone required' } }];\n}\nreturn [{ json: { ok: true, status: 200, request: { ...request, receivedAt: new Date().toISOString() } } }];"
+      }
+    },
+    {
+      "id": "f982f274-efcb-44ca-8be0-a2d795e00eb0",
+      "name": "Reply to agent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [500, 0],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: $json.ok, message: $json.message || 'Callback request accepted for staff review' } }}",
+        "options": { "responseCode": "={{ $json.status }}" }
+      }
+    }
+  ],
+  "connections": {
+    "Garage callback": { "main": [[{ "node": "Validate callback", "type": "main", "index": 0 }]] },
+    "Validate callback": { "main": [[{ "node": "Reply to agent", "type": "main", "index": 0 }]] }
+  }
+}
